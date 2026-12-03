@@ -39,7 +39,7 @@ Other pages consulted about this dataset: [WiMLDS Smart Cities data sources](htt
 
 ## Dashboard (public, no login)
 
-- **Interactive HTML dashboard:** https://afterveils.github.io/uas-2802434655-nyc311-sla/ (source: [`dashboard/dashboard.html`](dashboard/dashboard.html), served from [`index.html`](index.html))
+- **Interactive HTML dashboard:** https://afterveils.github.io/uas-2802434655-nyc311-service-analysis/ (source: [`dashboard/dashboard.html`](dashboard/dashboard.html), served from [`index.html`](index.html))
 - **Power BI (Publish to web):** https://app.powerbi.com/view?r=eyJrIjoiM2M1OGVkMTUtYzA1MS00ZDM0LTk0NTktNmYyMGY0OGQ2MDlhIiwidCI6IjM0ODViOTYzLTgyYmEtNGE2Zi04MTBmLWI1Y2MyMjZmZjg5OCIsImMiOjEwfQ%3D%3D
 - **Screenshots:** [`dashboard/screenshots/`](dashboard/screenshots/) (Overview, SLA Performance, Predictive, Prescriptive)
 
