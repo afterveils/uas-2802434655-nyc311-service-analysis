@@ -1,0 +1,7 @@
+langkah,baris_dihapus
+Duplikat unique_key,0
+unique_key kosong,0
+created_date kosong / di luar periode,0
+Borough kosong / Unspecified,5246
+closed_date < created_date (durasi negatif),1898
+closed_date di masa depan,0

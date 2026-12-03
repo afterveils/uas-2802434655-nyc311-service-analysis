@@ -1,0 +1,641 @@
+<title>NYC 311 Service Pulse</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: navy civic band on top, sticky section nav, then four stacked report sections of white panels on a cool grey ground */
+:root{
+  --bg:#EEF2F7; --surface:#FFFFFF; --ink:#142033; --muted:#566377; --line:#D9E0EA;
+  --series:#0B2E59; --accent:#E8641C; --accent2:#2F7FBF; --good:#2E7D32; --bad:#C0392B;
+  --band:#0B2E59; --band-ink:#FFFFFF; --band-muted:#B9C8DC;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --body:"Public Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A1320; --surface:#111D2E; --ink:#E5ECF5; --muted:#97A5B8; --line:#23344C;
+  --series:#8DB9EA; --accent:#FF8A47; --accent2:#5CAEEA; --good:#5DBB63; --bad:#F06C5B;
+  --band:#081A33; --band-ink:#FFFFFF; --band-muted:#9FB3CF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1320; --surface:#111D2E; --ink:#E5ECF5; --muted:#97A5B8; --line:#23344C;
+  --series:#8DB9EA; --accent:#FF8A47; --accent2:#5CAEEA; --good:#5DBB63; --bad:#F06C5B;
+  --band:#081A33; --band-ink:#FFFFFF; --band-muted:#9FB3CF; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--band)}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Header band */
+.band{background:var(--band);color:var(--band-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);border-bottom:4px solid var(--accent)}
+.band .wrap{padding-block:28px 22px;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--band-muted);margin:0 0 6px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,5vw,48px);line-height:1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 .num{color:var(--accent)}
+.lede{color:var(--band-muted);margin:10px 0 0;max-width:56ch}
+.pulse{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pulse-row{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;color:var(--band-muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:ping 1.8s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}80%,100%{box-shadow:0 0 0 12px transparent}}
+.pulse-big{font-family:var(--display);font-weight:700;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.pulse-note{font-size:12px;color:var(--band-muted);max-width:34ch}
+
+/* Sticky nav */
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding-block:8px}
+nav.tabs a{font-family:var(--display);font-weight:600;font-size:14px;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:999px;white-space:nowrap}
+nav.tabs a:hover,nav.tabs a:focus-visible{color:var(--ink);background:var(--surface)}
+nav.tabs a.on{color:var(--band-ink);background:var(--series)}
+:root[data-theme="dark"] nav.tabs a.on{color:#0A1320}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav.tabs a.on{color:#0A1320}}
+.replay{font:600 13px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.replay:hover{border-color:var(--series)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Sections & panels */
+section{padding-block:28px 8px;scroll-margin-top:56px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h2{font-family:var(--display);font-weight:700;font-size:24px;margin:0;letter-spacing:-.005em}
+.sec-head p{margin:0;color:var(--muted);font-size:14px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0;grid-column:span 12}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}
+@media (max-width:900px){.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+h3{font-family:var(--display);font-weight:600;font-size:15px;margin:0 0 2px;color:var(--ink)}
+.sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.kpi .lab{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kpi .val{font-family:var(--display);font-weight:800;font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-variant-numeric:tabular-nums;margin-top:4px}
+.kpi .ctx{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* Bars */
+.bars{display:grid;gap:7px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:10px;align-items:center;font-size:13px}
+.bar-row .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.track{position:relative;height:16px}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--series);border-radius:0 3px 3px 0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.fill.hot{background:var(--accent)}
+.bar-val{position:absolute;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:11.5px;color:var(--muted);padding-left:6px;white-space:nowrap;transition:left .9s cubic-bezier(.2,.7,.2,1)}
+
+/* Vertical columns */
+.cols{display:flex;align-items:flex-end;gap:14px;height:200px;padding-top:22px;border-bottom:1px solid var(--line)}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;position:relative}
+.col .cfill{width:70%;max-width:64px;background:var(--series);border-radius:3px 3px 0 0;transition:height .9s cubic-bezier(.2,.7,.2,1)}
+.col .cv{font-family:var(--mono);font-size:12px;color:var(--ink);margin-bottom:4px}
+.col-labs{display:flex;gap:14px;margin-top:6px}
+.col-labs span{flex:1;text-align:center;font-size:11.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Share strip */
+.strip{display:flex;height:34px;border-radius:6px;overflow:hidden;background:var(--line)}
+.strip div{transition:flex-grow 1s cubic-bezier(.2,.7,.2,1);min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* SVG charts */
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.grid-l{stroke:var(--line);stroke-width:1}
+.chart-wrap{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;padding:6px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .12s;font-family:var(--body)}
+.tip b{font-family:var(--mono);font-weight:500}
+
+/* Heatmap */
+.heat-scroll{overflow-x:auto}
+.heat{display:grid;grid-template-columns:40px repeat(24,minmax(18px,1fr));gap:3px;min-width:560px}
+.heat .hl{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center}
+.heat .hh{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:center}
+.cell{aspect-ratio:1.25;border-radius:3px;transition:opacity .4s, transform .4s, outline-color .2s;outline:2px solid transparent;outline-offset:-1px}
+.cell.now{outline-color:var(--accent)}
+.heat-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.btn{font:600 13px var(--body);color:var(--band-ink);background:var(--series);border:0;border-radius:6px;padding:7px 14px;cursor:pointer}
+:root[data-theme="dark"] .btn{color:#0A1320}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn{color:#0A1320}}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[aria-pressed="true"]{background:var(--accent);color:#fff}
+.readout{font-family:var(--mono);font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.readout em{font-style:normal;color:var(--muted)}
+
+/* Tables */
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 8px}
+td{padding:8px;border-bottom:1px solid var(--line)}
+td.n{font-family:var(--mono);text-align:right}
+th.n{text-align:right}
+.meter{display:inline-block;height:6px;border-radius:3px;background:var(--accent2);vertical-align:middle;margin-right:8px;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+
+/* LP */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:600 13px var(--body);background:var(--surface);color:var(--muted);border:0;padding:7px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--series);color:var(--band-ink)}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0A1320}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0A1320}}
+.lp{display:grid;gap:10px;margin-top:14px}
+.lp-row{display:grid;grid-template-columns:110px 1fr 86px;gap:12px;align-items:center;font-size:13px}
+.lp-row .track{height:22px;background:color-mix(in srgb,var(--line) 50%,transparent);border-radius:3px}
+.lp-row .fill{border-radius:3px}
+.chip{font-family:var(--mono);font-size:12px;padding:3px 8px;border-radius:999px;text-align:center;transition:background .4s,color .4s}
+.chip.ok{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.chip.short{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.lp-sum{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.lp-sum div{font-size:12px;color:var(--muted)}
+.lp-sum b{display:block;font-family:var(--display);font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+.filter{margin-left:auto;display:flex;align-items:center;gap:8px;font:600 13px var(--body);color:var(--muted);white-space:nowrap}
+.filter select{font:600 13px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.filter select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cw{display:inline-block;font:500 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.lp-row{transition:opacity .3s}.lp-row.dim{opacity:.35}
+footer{color:var(--muted);font-size:12.5px;padding-block:28px 40px}
+footer p{max-width:80ch;margin:0 0 6px}
+
+@media (prefers-reduced-motion: reduce){
+  .dot{animation:none}
+  .fill,.bar-val,.cfill,.strip div,.cell,.meter,.chip{transition:none!important}
+}
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">NYC 311 · Service requests · Jan 2024 – Dec 2025</p>
+      <h1>NYC 311 Service Pulse: <span class="num">7.1M</span> requests in two years</h1>
+      <p class="lede">How New Yorkers reached 311, what they reported, how often agencies missed their target dates, and what a smarter staffing plan could change.</p>
+    </div>
+    <div class="pulse" aria-live="off">
+      <div class="pulse-row"><span class="dot" aria-hidden="true"></span>About 6.8 requests a minute</div>
+      <div class="pulse-big" id="since">0</div>
+      <div class="pulse-note">requests 311 would have taken since you opened this page, at the 2024–25 average rate</div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap">
+    <a href="#overview" class="on">Overview</a>
+    <a href="#sla">SLA Performance</a>
+    <a href="#predictive">Predictive</a>
+    <a href="#prescriptive">Prescriptive</a>
+    <label class="filter" for="boro">Borough
+      <select id="boro">
+        <option value="ALL">All boroughs</option><option value="BRONX">Bronx</option><option value="BROOKLYN">Brooklyn</option><option value="MANHATTAN">Manhattan</option><option value="QUEENS">Queens</option><option value="STATEN ISLAND">Staten Island</option>
+      </select>
+    </label>
+    <button class="replay" id="replay" type="button">↻ Replay animations</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="overview" data-sec>
+  <div class="sec-head"><h2>Overview</h2><p id="s-scope">Volume, mix and reach: all five boroughs</p></div>
+  <div class="kpis" data-anim="kpis">
+    <div class="kpi"><div class="lab">Total requests</div><div class="val" data-count="7106212" data-fmt="int">7,106,212</div><div class="ctx" id="k-ctx">24 months of 311 records</div></div>
+    <div class="kpi"><div class="lab">Late rate</div><div class="val" data-count="18.457" data-fmt="pct1">18.5%</div><div class="ctx">past the due date, or 7 days if none</div></div>
+    <div class="kpi"><div class="lab">Avg resolution</div><div class="val" data-count="11.84" data-fmt="days">11.8 days</div><div class="ctx">from created to closed</div></div>
+    <div class="kpi"><div class="lab">Per 1,000 residents</div><div class="val" data-count="403.6" data-fmt="dec1">403.6</div><div class="ctx">requests a year, 2020 census</div></div>
+    <div class="kpi"><div class="lab">Closed rate</div><div class="val" data-count="98.34" data-fmt="pct1">98.3%</div><div class="ctx">of all requests are closed</div></div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="panel s8" data-anim="monthly"><h3>Monthly requests</h3><p class="sub" id="s-monthly"></p><div class="chart-wrap" id="c-monthly"></div></div>
+    <div class="panel s4" data-anim="channel"><h3>How people reach 311</h3><p class="sub">Share of requests by channel</p><div id="c-channel"></div></div>
+    <div class="panel s7" data-anim="cat"><h3>Top complaint categories</h3><p class="sub">Requests, top 12 categories</p><div id="c-cat"></div></div>
+    <div class="panel s5" data-anim="boro"><h3>Requests per 1,000 residents a year<span class="cw">All boroughs</span></h3><p class="sub" id="s-boro"></p><div id="c-boro"></div></div>
+  </div>
+</section>
+
+<section id="sla" data-sec>
+  <div class="sec-head"><h2>SLA Performance</h2><p>Where and when requests run late</p></div>
+  <div class="grid">
+    <div class="panel s6" data-anim="agency"><h3>Late rate by agency</h3><p class="sub">12 busiest agencies, sorted by late rate</p><div id="c-agency"></div></div>
+    <div class="panel s6" data-anim="laterate"><h3>Late rate by month</h3><p class="sub" id="s-late"></p><div class="chart-wrap" id="c-late"></div></div>
+    <div class="panel s12" data-anim="heat">
+      <h3>When requests arrive: day of week × hour created</h3>
+      <p class="sub">Weekday demand peaks mid-morning; weekend demand shifts to late night, when noise complaints spike</p>
+      <div class="heat-bar">
+        <button class="btn" id="play" type="button">▶ Play 24 hours</button>
+        <span class="readout" id="heat-read"><em>Hover a cell or press play</em></span>
+      </div>
+      <div class="heat-scroll"><div class="heat" id="c-heat"></div></div>
+    </div>
+    <div class="panel s12" data-anim="res"><h3>Average resolution time by category</h3><p class="sub">Days from created to closed, same 12 categories. Housing issues take weeks; police-handled noise and parking close in hours</p><div id="c-res"></div></div>
+  </div>
+</section>
+
+<section id="predictive" data-sec>
+  <div class="sec-head"><h2>Predictive</h2><p>Forecasting weekly demand and flagging requests likely to run late</p></div>
+  <div class="grid">
+    <div class="panel s12" data-anim="fc">
+      <h3>Weekly requests: actual, 12-week holdout and 8-week forecast</h3>
+      <p class="sub" id="s-fc"></p>
+      <div class="legend" style="margin:0 0 8px">
+        <span><i style="background:var(--series)"></i>Actual</span>
+        <span><i style="background:var(--accent)"></i>Holdout prediction</span>
+        <span><i style="background:var(--accent2)"></i>Forecast</span>
+        <span><i style="background:color-mix(in srgb,var(--accent2) 25%,transparent)"></i>95% interval</span>
+      </div>
+      <div class="chart-wrap" id="c-fc"></div>
+    </div>
+    <div class="panel s4" data-anim="risk"><h3>Actual late rate by predicted risk</h3><p class="sub" id="s-risk"></p><div id="c-risk"></div></div>
+    <div class="panel s4" data-anim="models"><h3>Late-request classifier, 2025 test set<span class="cw">City-wide</span></h3><p class="sub">Logistic Regression kept: Random Forest leads on F1 by under 0.01</p><div class="tscroll" id="c-models"></div></div>
+    <div class="panel s4" data-anim="feat"><h3>What drives lateness<span class="cw">City-wide</span></h3><p class="sub">Permutation importance, Random Forest</p><div id="c-feat"></div></div>
+  </div>
+</section>
+
+<section id="prescriptive" data-sec>
+  <div class="sec-head"><h2>Prescriptive</h2><p>Allocating 1,000 field staff across boroughs with linear programming</p></div>
+  <div class="grid">
+    <div class="panel s12" data-anim="lp">
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+        <div><h3>Staff per borough<span class="cw">City-wide plan</span></h3><p class="sub" style="margin:0">Population-adjusted demand, 1,000 staff. Chip shows capacity ÷ weekly demand; 1.00 means fully covered</p></div>
+        <div class="seg" role="group" aria-label="Allocation">
+          <button type="button" id="lp-base" aria-pressed="false">Baseline (proportional)</button>
+          <button type="button" id="lp-opt" aria-pressed="true">LP optimal</button>
+        </div>
+      </div>
+      <div class="lp" id="c-lp"></div>
+      <div class="lp-sum">
+        <div><b id="lp-backlog">0</b>weekly backlog (requests)</div>
+        <div><b id="lp-min">103%</b>lowest borough coverage</div>
+        <div><b id="lp-short">0</b>boroughs under capacity</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Source: NYC Open Data 311 Service Requests, January 2024 to December 2025, as modelled in the NYC311 Service Analytics Dashboard (Power BI). Borough rates use 2020 census population. A request counts as late when it closes after its due date, or after 7 days when no due date is set (99.5% of requests).</p>
+  <p>Student analytics project. Not an official City of New York publication.</p>
+</footer>
+</main>
+
+<script>
+(() => {
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r=document) => r.querySelector(s);
+const nf = new Intl.NumberFormat('en-US');
+const fmtK = v => v >= 1e6 ? (v/1e6).toFixed(2)+'M' : v >= 1e3 ? Math.round(v/1e3)+'K' : String(Math.round(v));
+const pct = (v, d=1) => (v*100).toFixed(d)+'%';
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs={}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const nums = s => s.split(',').map(x => x === '' ? null : +x);
+const title = s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+
+/* ---------- data (from the Power BI model built by the notebook) ---------- */
+const MONTHS = ['2024-01','2024-02','2024-03','2024-04','2024-05','2024-06','2024-07','2024-08','2024-09','2024-10','2024-11','2024-12','2025-01','2025-02','2025-03','2025-04','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10','2025-11','2025-12'];
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const FC_START = '2024-01-01', N_WEEKS = 112, HOLD_AT = 92, FC_AT = 104;
+const pad = (arr, at, n = N_WEEKS) => Array.from({ length: n }, (_, i) => (i >= at && i < at + arr.length) ? arr[i - at] : null);
+
+const CITY = {
+  kpi: [7106212, .18457, 11.84, 403.6, .98340],
+  mreq: [286985,240059,266351,267311,283808,305987,298709,284579,306584,306617,293243,313742,347965,255116,280943,272292,294820,306158,315618,303840,302503,336439,304656,331887],
+  mlate: [.1997,.1931,.1995,.2073,.1992,.2048,.2202,.2283,.1777,.1821,.2041,.1742,.1473,.1651,.1742,.1806,.1685,.1793,.1998,.1845,.1702,.1696,.162,.1553],
+  cat: [['Other',1788541,34.5],['Illegal Parking',1082926,.1],['Noise - Residential',842529,.1],['Heat/Hot Water',580697,1.8],['Blocked Driveway',342909,.1],['Noise - Street/Sidewalk',336010,.1],['Unsanitary Condition',238615,22.4],['Water System',141983,4.5],['Plumbing',141713,23.2],['Street Condition',141206,3],['Abandoned Vehicle',138213,.2],['Noise - Commercial',132282,.1]],
+  agency: [['EDC',.9863],['TLC',.8211],['DPR',.642],['DOB',.5669],['DCWP',.4563],['DHS',.4176],['DOHMH',.3954],['HPD',.3626],['DOT',.2792],['DEP',.1637],['DSNY',.1066],['NYPD',.0001]],
+  chan: [['Online',2946088],['Phone',2036113],['Mobile',1593561],['Unknown',528050],['Other',2400]],
+  heat: [
+    [35311,22679,15581,12212,12170,14780,24622,42651,56512,68461,70441,68754,64863,61371,63262,62092,59251,52977,51536,48629,47731,48503,46845,37124],
+    [27922,17724,12433,10566,10895,14352,26075,43928,61025,68999,69895,68878,64212,61576,61247,59614,57399,52524,51034,48607,48148,49747,47928,38274],
+    [29553,18738,13550,10653,10722,14164,25678,43227,58979,65212,65743,64665,60826,58555,59446,57721,54683,50716,49823,47095,45821,46760,45757,36534],
+    [27488,17910,12542,10113,10664,13687,24319,41810,57462,65354,65172,62832,60665,58211,57489,56770,54125,49846,47309,44974,44574,47972,47697,40089],
+    [31470,20134,13871,11087,10696,13372,23668,39023,56898,62495,63300,62784,59729,57277,57523,53980,51976,48846,44961,43408,43278,47952,54009,50480],
+    [44075,30620,20882,15730,13105,11836,17269,25187,37871,43989,46388,45392,44797,44952,43788,42635,42419,40872,40941,42689,46072,53803,65231,61606],
+    [56401,41121,26926,19823,15971,13842,17183,24420,34074,41167,44831,47130,45539,45159,45093,45103,44798,45345,45745,46990,48188,53084,54733,44125]],
+  fc: {
+    a: pad([60453,64597,69339,63432,61978,60725,54872,56379,59579,59033,62430,62852,57726,61760,56688,70005,60326,61693,62595,64246,66450,67402,72794,70823,69847,72477,68693,67842,65092,66480,65013,66948,64036,64417,63991,69330,77230,73309,67071,67832,65553,70240,67949,74242,65438,67384,78956,62402,71945,68958,75695,64012,84793,94753,68632,76655,62898,62907,61216,68054,63261,64282,63470,64837,63341,61689,60688,63454,64922,67472,66929,68857,64422,66607,69602,68097,68582,79669,73025,69723,70895,70558,72415,69749,68291,67518,67905,67589,71099,70746,71228,71844,72162,78953,76044,79187,70116,75445,71314,67871,85044,84203,76980,57384], 0),
+    h: pad([67642,68866,68228,71114,68395,69070,73081,65219,74874,72427,73315,66478], HOLD_AT),
+    f: pad([64957,72856,69077,73452,66247,64380,62991,63750], FC_AT),
+    lo: pad([49501,56457,52427,56717,49475,47588,46184,46930], FC_AT),
+    hi: pad([80414,89255,85728,90187,83018,81172,79798,80569], FC_AT) },
+  risk: [['High',.56],['Medium',.1238],['Low',.0031]],
+  model: 'Sum of each borough’s best model (SARIMAX or seasonal naive)',
+};
+
+// Per-borough strings straight from DAX (CONCATENATEX); parsed below
+const RAW = {
+  BRONX: { kpi: [1574707,.17579,7.91,534.65,.99369], model: ['SARIMAX + Fourier', 23.2],
+    mreq: '61455,49359,52011,52062,51434,59375,63444,58373,69406,64755,69104,87344,115125,58098,57085,52336,54510,63501,65821,59403,60215,79482,74669,96340',
+    mlate: '0.2226,0.2174,0.2135,0.2211,0.1857,0.1617,0.2062,0.2376,0.1522,0.1623,0.1630,0.1426,0.1107,0.1631,0.1847,0.1929,0.1877,0.1969,0.2256,0.1912,0.1782,0.1617,0.1448,0.1318',
+    chan: 'MOBILE:447337|ONLINE:531116|OTHER:824|PHONE:516959|UNKNOWN:78471', risk: 'Low:0.0021|High:0.5556|Medium:0.1759',
+    cat: 'Noise - Residential:352539:0.2|Other:272378:24.8|Heat/Hot Water:207863:1.5|Illegal Parking:158770:0.2|Noise - Street/Sidewalk:90991:0.1|Unsanitary Condition:79088:19.0|Blocked Driveway:52757:0.2|Plumbing:48842:20.4|Paint/Plaster:45987:16.7|Water System:34361:3.1|Door/Window:32320:23.3|Water Leak:28784:21.8',
+    agency: 'NYPD:0.0001:742145|HPD:0.3582:531138|DSNY:0.1424:88557|DEP:0.1446:60696|DOT:0.2993:50630|DOB:0.5742:36736|DOHMH:0.3081:25420|DPR:0.5139:24282|DCWP:0.4385:6215|DHS:0.4450:5070|TLC:0.9763:2446',
+    heat: ['9908,6820,4658,4065,4164,4817,6598,9824,12140,14567,14784,14801,13750,12837,13149,13037,12536,11697,11666,10850,10741,10606,10081,8074','6492,4646,3388,3120,3254,4070,6375,9256,11759,13641,14762,14683,14014,13235,12880,12843,12349,12307,12455,11938,12060,11961,11065,9120','6803,4617,3696,3230,3336,4217,6062,9271,11982,13129,13811,14019,13016,12472,12157,11851,11284,10980,11191,10416,10197,9963,9619,7580','6352,4611,3487,2862,3127,3739,5507,8664,10988,13020,13034,12650,12216,11853,11244,11043,10643,10362,10074,9875,9936,10287,10272,8753','6992,4913,3708,3196,3050,3767,5478,8201,10696,12009,12406,12279,12079,11666,11404,11123,10450,10468,9882,9768,10279,11098,12158,11240','9926,7516,5423,4170,3710,3509,4457,5836,7771,8546,9057,8874,8958,8865,8751,8743,8939,8734,9315,9898,11126,13297,15175,13967','12968,10367,7206,5822,4981,4440,4917,6416,7841,8773,9507,9615,9422,9221,9574,9826,9783,10106,10735,11404,12230,13497,13973,11869'],
+    a: '12907,13156,16619,12843,12430,12259,11623,11823,11835,11456,11328,13244,11302,12651,9984,14068,11772,11298,11134,11577,12529,12364,12733,13210,14787,14764,14288,14960,13949,13574,14057,14854,12541,12897,12424,14016,20174,16318,15169,14375,12146,15336,13581,17425,12184,14418,22784,15920,16167,16673,23538,19215,36798,39862,17697,20609,13224,14157,13059,17994,12904,14202,12572,12723,12388,11474,11847,13138,12021,12289,12722,12480,12207,11937,12788,12493,13265,20973,15601,14571,14583,14533,15379,13859,13238,13072,12663,12105,12741,14620,16414,14862,18802,21087,17555,15114,14301,18942,15884,21939,29680,29314,17960,13226',
+    h: '13849,13612,13799,14278,14988,15879,16895,17968,19024,19983,20770,21322', f: '16743,17963,17992,17402,16504,15488,14477,13553', lo: '9080,9364,9144,8471,7540,6505,5480,4546', hi: '24406,26562,26841,26332,25469,24472,23473,22559' },
+  BROOKLYN: { kpi: [2123472,.1837,11.344,388.05,.98602], model: ['Seasonal naive', 5.4],
+    mreq: '91104,74325,81654,80323,88894,94099,89184,85494,91454,90939,88061,89565,92921,77748,89386,84853,92106,90296,91647,88263,91571,97500,88578,93507',
+    mlate: '0.1905,0.1711,0.1807,0.1954,0.1906,0.2188,0.2356,0.2337,0.1776,0.1752,0.2145,0.1773,0.1659,0.1612,0.1694,0.1666,0.1541,0.1741,0.2082,0.1865,0.1643,0.1651,0.1678,0.1647',
+    chan: 'MOBILE:465893|ONLINE:874961|OTHER:687|PHONE:611163|UNKNOWN:170768', risk: 'Low:0.0047|High:0.5496|Medium:0.1443',
+    cat: 'Other:509798:34.2|Illegal Parking:422099:0.1|Noise - Residential:197837:0.1|Heat/Hot Water:150634:1.8|Blocked Driveway:125661:0.1|Noise - Street/Sidewalk:79831:0.1|Unsanitary Condition:72265:19.4|Abandoned Vehicle:45673:0.2|Noise - Commercial:44040:0.1|Plumbing:40876:21.4|Dirty Condition:40572:1.8|Water System:37225:6.3',
+    agency: 'NYPD:0.0001:994320|HPD:0.3692:427148|DSNY:0.1271:212322|DOT:0.2867:123437|DEP:0.1809:114124|DPR:0.7722:84061|DOB:0.5241:67087|DOHMH:0.3743:55892|DHS:0.3919:16507|DCWP:0.4607:11290|TLC:0.9657:10056|EDC:0.9986:5599|DOE:0.7558:1212',
+    heat: ['9479,5952,4130,2989,2960,4077,6985,12567,18074,22655,22354,21314,20478,18838,19171,18829,18030,15799,15276,14505,14429,14329,14800,11615','7999,5014,3478,3111,3170,4417,7588,13154,19912,22671,21667,21558,20025,19081,18684,17875,17040,14983,14911,14094,13666,14063,14602,11684','8220,5290,3780,2823,2950,4086,7634,12592,18494,21121,20331,19654,18482,17989,18135,17363,16550,14960,14485,14069,13559,13497,14215,11331','7877,4947,3429,2871,2953,4169,7370,12601,18885,21521,20779,20150,19324,18259,17498,17434,16341,14854,13903,13457,12943,14011,14554,12150','9078,5867,3948,3061,3113,4008,6967,11836,18571,20821,20196,20137,18778,17500,17276,16033,15677,14414,13020,12703,12148,12994,15581,14475','12293,8507,5847,4595,3502,3332,5014,7554,11742,13495,13955,13889,13444,13285,12784,12324,12243,11770,11460,12049,12774,14412,18368,17489','15257,11016,7247,5054,3802,3472,4660,7030,10556,12995,13849,14280,13589,13499,13366,13136,13185,13073,12977,13247,13119,14577,15868,12317'],
+    a: '19533,20677,21178,20528,19396,18855,17196,17023,18322,18416,19151,19103,17705,18466,17410,21116,17989,18652,19537,19966,20822,21331,23322,22150,21033,21522,20719,20173,19527,19610,19385,19236,19617,19649,19641,21499,21595,21803,20417,20023,19690,20531,20218,22230,20984,20677,22389,18620,21801,20534,21613,17313,18580,22371,20016,22811,19229,18944,19099,19821,20261,20211,20243,20710,20295,19978,19069,18589,20403,21379,20858,21548,20166,20499,21013,20885,20606,21876,20275,20432,20738,20807,20689,19908,20090,19910,20114,21322,21940,21108,20660,21195,19838,21930,22036,25082,21686,22054,21310,17488,22283,21839,23541,17104',
+    h: '19690,20531,20218,22230,20984,20677,22389,18620,21801,20534,21613,17313', f: '18580,22371,20016,22811,19229,18944,19099,19821', lo: '15811,19602,17247,20042,16460,16175,16330,17052', hi: '21349,25140,22785,25580,21998,21713,21868,22590' },
+  MANHATTAN: { kpi: [1447798,.22473,14.444,427.27,.97089], model: ['Seasonal naive', 4.6],
+    mreq: '59465,50157,56284,59768,62990,61159,60109,57926,63749,67618,61302,62287,61310,50798,55232,57909,61316,62774,61447,59887,61144,69741,61927,61499',
+    mlate: '0.2417,0.2447,0.2683,0.2613,0.2615,0.2569,0.2535,0.2649,0.2292,0.2212,0.2408,0.2328,0.2007,0.2097,0.2135,0.2268,0.1886,0.1902,0.2054,0.2127,0.1932,0.1951,0.1873,0.2055',
+    chan: 'MOBILE:317026|ONLINE:687542|OTHER:272|PHONE:346244|UNKNOWN:96714', risk: 'Low:0.0016|High:0.5512|Medium:0.0786',
+    cat: 'Other:436823:34.6|Heat/Hot Water:137615:2.1|Illegal Parking:137594:0.1|Noise - Residential:128352:0.1|Noise - Street/Sidewalk:104668:0.1|Encampment:64070:3.3|Homeless Person Assistance:49914:1.0|Unsanitary Condition:48070:34.0|Noise - Commercial:43775:0.0|Noise:41543:5.0|Plumbing:30611:29.5|Paint/Plaster:25997:25.9',
+    agency: 'NYPD:0.0000:548323|HPD:0.3854:330727|DSNY:0.1177:127034|DEP:0.1428:87913|DOT:0.2350:76912|DHS:0.4222:70659|DOHMH:0.4480:50442|TLC:0.7783:44884|DOB:0.4382:38451|DPR:0.4621:33456|EDC:0.9837:27891|DCWP:0.4408:10145',
+    heat: ['6779,4294,2945,2300,2084,2369,4560,9103,11379,13241,14150,13802,13282,12532,12889,13109,12019,10883,10676,9679,9731,10052,9587,7745','6172,3825,2521,2012,1859,2391,5412,9921,11919,13990,14212,13450,12573,12241,12018,12361,11598,10832,9767,9335,9518,10068,10042,7817','6427,3965,2761,2095,1925,2307,5178,9927,12122,13065,13561,13061,12782,12017,12076,12076,11006,10620,10299,9201,9102,9824,9675,8065','6153,3919,2509,1956,1971,2241,4978,9114,11710,13048,13610,13100,12444,11818,11523,11786,10628,10144,9558,8572,8888,9882,10342,9099','7347,4584,2896,2250,2080,2139,4931,8571,11540,12455,13088,13059,12208,12108,11950,11288,10971,10268,9149,8585,8572,9829,11716,11751','10450,7205,4590,3179,2613,2184,3017,4532,6809,9208,10111,9672,9673,10047,9792,9432,9064,8877,8720,8729,9066,10266,13141,12726','11526,8042,4959,3684,2909,2148,2569,3921,5880,7536,8913,9971,9490,9550,9380,9530,9568,9522,9262,9151,8990,9641,9905,8139'],
+    a: '12272,12952,14510,13564,13086,12535,11501,12105,12435,12286,13240,13141,12279,13239,12158,16121,13876,14634,14637,14644,13566,14056,14931,14378,13900,13777,13303,13437,13065,13946,13161,13219,12999,13088,13749,14904,15340,15425,13833,14736,15099,16169,15098,14867,14491,15045,15341,12387,15762,14524,14203,12075,12635,14405,13240,15188,13132,13009,12613,12359,12494,12218,12733,12793,12626,12992,12168,13743,14107,14708,13759,14263,13156,13893,15099,14088,14038,15347,14386,13729,14073,12956,14318,13713,13523,13333,13561,13717,14904,14278,13741,14571,14476,15860,16617,17294,14785,15321,15186,12062,15379,14899,14726,11045',
+    h: '15099,16169,15098,14867,14491,15045,15341,12387,15762,14524,14203,12075', f: '12635,14405,13240,15188,13132,13009,12613,12359', lo: '10793,12563,11398,13346,11290,11167,10771,10517', hi: '14477,16247,15082,17030,14974,14851,14455,14201' },
+  QUEENS: { kpi: [1704706,.15896,13.464,354.34,.98122], model: ['Seasonal naive', 6.6],
+    mreq: '65491,58076,66580,65734,70386,79435,74160,71949,71576,72656,65187,65508,68483,59316,68676,66484,74647,77470,83340,84130,78076,78205,69611,69530',
+    mlate: '0.1563,0.1589,0.1591,0.1622,0.1659,0.1782,0.1883,0.1871,0.1508,0.1712,0.1963,0.1570,0.1351,0.1357,0.1420,0.1482,0.1553,0.1621,0.1686,0.1523,0.1463,0.1564,0.1454,0.1292',
+    chan: 'MOBILE:336019|ONLINE:735707|OTHER:468|PHONE:483549|UNKNOWN:148963', risk: 'Low:0.0023|High:0.5971|Medium:0.1171',
+    cat: 'Other:476245:40.5|Illegal Parking:331934:0.1|Blocked Driveway:145957:0.2|Noise - Residential:144222:0.1|Heat/Hot Water:78547:1.8|Abandoned Vehicle:58330:0.2|Noise - Street/Sidewalk:56464:0.1|Street Condition:51867:2.7|Water System:36629:6.5|Unsanitary Condition:33904:21.3|Derelict Vehicles:32058:1.2|Noise - Commercial:27277:0.1',
+    agency: 'NYPD:0.0002:889631|HPD:0.3167:195596|DSNY:0.0565:162354|DOT:0.2858:130137|DEP:0.1807:103606|DPR:0.6575:83147|DOB:0.6947:54864|DOHMH:0.4252:35170|TLC:0.8248:14991|EDC:0.9863:14335|DHS:0.4110:10540|DCWP:0.4776:9054',
+    heat: ['8426,5195,3550,2622,2726,3031,5282,9187,12779,15444,16565,16342,14934,14713,15583,14571,14423,12654,12110,11836,11195,12022,11049,8727','6704,3915,2796,2149,2351,2992,5492,9486,14669,15785,16311,16432,14957,14433,15242,14089,14027,12440,12122,11651,11443,12193,10905,8689','7460,4441,3068,2299,2298,3104,5715,9389,13996,15378,15305,15267,14164,13719,14622,13936,13584,12326,12171,11790,11452,11925,10920,8667','6477,4025,2853,2244,2347,3041,5364,9370,13530,15227,15138,14449,14241,13957,14814,14036,14289,12723,12189,11553,11285,12156,11058,9038','7349,4368,3074,2402,2205,3040,5274,8751,13589,14644,15043,14833,14289,13583,14392,13165,12693,11875,11296,10739,10778,12246,12782,11530','10326,6740,4594,3501,3027,2504,3891,5896,9874,10948,11393,11126,11049,11042,10777,10525,10667,10127,10071,10594,11490,13907,16198,15527','15222,10795,6989,4901,4013,3418,4140,5676,8421,10296,10956,11608,11385,11309,11177,11019,10763,11089,11209,11556,12289,13782,13573,10747'],
+    a: '13616,15547,14961,14517,14976,14905,12875,13540,14784,14555,16386,15048,14437,15114,14989,16246,14810,15051,15200,15769,17215,16917,19126,18279,17512,19327,17345,16632,16126,16726,15941,17054,16514,16403,15726,16442,17548,17229,15526,16366,16359,15913,16488,17140,15371,14955,15996,13839,15935,15081,14460,13522,14723,15796,15479,15669,14966,14493,14332,15531,15171,15327,15494,16173,15587,14806,15208,15531,15881,16465,16938,17881,16074,17211,17796,17882,17845,18588,19366,18299,18624,19207,19060,19495,18812,18447,18788,17814,18624,18087,17931,18588,16509,17533,17246,18938,16976,16828,16509,14309,15384,15555,17701,14031',
+    h: '16359,15913,16488,17140,15371,14955,15996,13839,15935,15081,14460,13522', f: '14723,15796,15479,15669,14966,14493,14332,15531', lo: '11933,13006,12689,12879,12176,11703,11542,12741', hi: '17513,18586,18269,18459,17756,17283,17122,18321' },
+  'STATEN ISLAND': { kpi: [255529,.18927,15.015,257.72,.9837], model: ['SARIMAX + Fourier', 8.5],
+    mreq: '9470,8142,9822,9424,10104,11919,11812,10837,10399,10649,9589,9038,10126,9156,10564,10710,12241,12117,13363,12157,11497,11511,9871,11011',
+    mlate: '0.1765,0.1724,0.1614,0.2032,0.1883,0.2176,0.2098,0.2147,0.2185,0.1871,0.2225,0.1697,0.1504,0.1529,0.1624,0.1830,0.1703,0.1790,0.1845,0.2212,0.2161,0.1981,0.1993,0.1651',
+    chan: 'MOBILE:27286|ONLINE:116762|OTHER:149|PHONE:78198|UNKNOWN:33134', risk: 'Low:0.0105|High:0.5388|Medium:0.0991',
+    cat: 'Other:93297:34.0|Illegal Parking:32529:0.1|Noise - Residential:19579:0.1|Street Condition:13742:2.5|Water System:10660:2.3|Missed Collection:10227:3.1|Abandoned Vehicle:9874:0.1|Blocked Driveway:9635:0.1|Dirty Condition:7426:2.5|Heat/Hot Water:6038:1.7|Unsanitary Condition:5288:15.2|Traffic Signal Condition:4452:1.8',
+    agency: 'NYPD:0.0000:90955|DSNY:0.0875:42189|DOT:0.2972:31768|DPR:0.5142:24200|DEP:0.1334:23920|HPD:0.4014:23906|DOB:0.6283:8692|DOHMH:0.3508:6671|DCWP:0.4766:1196',
+    heat: ['719,418,298,236,236,486,1197,1970,2140,2554,2588,2495,2419,2451,2470,2546,2243,1944,1808,1759,1635,1494,1328,963','555,324,250,174,261,482,1208,2111,2766,2912,2943,2755,2643,2586,2423,2446,2385,1962,1779,1589,1461,1462,1314,964','643,425,245,206,213,450,1089,2048,2385,2519,2735,2664,2382,2358,2456,2495,2259,1830,1677,1619,1511,1551,1328,891','629,408,264,180,266,497,1100,2061,2349,2538,2611,2483,2440,2324,2410,2471,2224,1763,1585,1517,1522,1636,1471,1049','704,402,245,178,248,418,1018,1664,2502,2566,2567,2476,2375,2420,2501,2371,2185,1821,1614,1613,1501,1785,1772,1484','1080,652,428,285,253,307,890,1369,1675,1792,1872,1831,1673,1713,1684,1611,1506,1364,1375,1419,1616,1921,2349,1897','1428,901,525,362,266,364,897,1377,1376,1567,1606,1656,1653,1580,1596,1592,1499,1555,1562,1632,1560,1587,1414,1053'],
+    a: '2125,2265,2071,1980,2090,2171,1677,1888,2203,2320,2325,2316,2003,2290,2147,2454,1879,2058,2087,2290,2318,2734,2682,2806,2615,3087,3038,2640,2425,2624,2469,2585,2365,2380,2451,2469,2573,2534,2126,2332,2259,2291,2564,2580,2408,2289,2446,1636,2280,2146,1881,1887,2057,2319,2200,2378,2347,2304,2113,2349,2431,2324,2428,2438,2445,2439,2396,2453,2510,2631,2652,2685,2819,3067,2906,2749,2828,2885,3397,2692,2877,3055,2969,2774,2628,2756,2779,2631,2890,2653,2482,2628,2537,2543,2590,2759,2368,2300,2425,2073,2318,2596,3052,1978',
+    h: '2645,2641,2625,2599,2561,2514,2461,2405,2351,2305,2269,2246', f: '2276,2321,2350,2382,2415,2446,2470,2486', lo: '1883,1921,1948,1978,2009,2038,2060,2074', hi: '2669,2720,2752,2786,2822,2854,2881,2899' },
+};
+const CHAN_NAME = { ONLINE: 'Online', PHONE: 'Phone', MOBILE: 'Mobile', UNKNOWN: 'Unknown', OTHER: 'Other' };
+const DATA = { ALL: CITY };
+for (const [b, r] of Object.entries(RAW)) {
+  const agency = r.agency.split('|').map(s => s.split(':')).map(([n, l, q]) => [n, +l, +q]);
+  const top = agency.sort((x, y) => y[2] - x[2]).slice(0, 12).sort((x, y) => y[1] - x[1]).map(([n, l]) => [n, l]);
+  const chanMap = Object.fromEntries(r.chan.split('|').map(s => s.split(':')).map(([n, v]) => [CHAN_NAME[n], +v]));
+  const riskMap = Object.fromEntries(r.risk.split('|').map(s => s.split(':')).map(([n, v]) => [n, +v]));
+  DATA[b] = {
+    kpi: r.kpi, mreq: nums(r.mreq), mlate: nums(r.mlate),
+    cat: r.cat.split('|').map(s => s.split(':')).map(([n, q, d]) => [n, +q, +d]),
+    agency: top,
+    chan: ['Online', 'Phone', 'Mobile', 'Unknown', 'Other'].map(n => [n, chanMap[n] || 0]),
+    heat: r.heat.map(nums),
+    fc: { a: pad(nums(r.a), 0), h: pad(nums(r.h), HOLD_AT), f: pad(nums(r.f), FC_AT), lo: pad(nums(r.lo), FC_AT), hi: pad(nums(r.hi), FC_AT) },
+    risk: [['High', riskMap.High], ['Medium', riskMap.Medium], ['Low', riskMap.Low]],
+    model: `${r.model[0]} model, holdout MAPE ${r.model[1]}%`,
+  };
+}
+const BORO = [['BRONX',534.6],['MANHATTAN',427.3],['BROOKLYN',388.1],['QUEENS',354.3],['STATEN ISLAND',257.7]];
+const MODELS = [['Logistic Regression',.5629,.8967,.6916,.6325,.9244],['Random Forest',.5744,.8881,.6976,.6815,.9326]];
+const FEAT = [['Complaint category',.3038],['Agency',.2982],['Location group',.1485],['Request channel',.0331],['Borough',.0199],['Hour of day',.0069],['Month (seasonal)',.0057],['Day of week',.0007],['Weekend',.0005],['Holiday',.0002]];
+const LP = [['BROOKLYN',290,302,.99,1.03,192.4],['BRONX',260,220,1.22,1.04,0],['QUEENS',221,239,.95,1.03,739.9],['MANHATTAN',194,197,1.02,1.04,0],['STATEN ISLAND',35,42,.87,1.04,378.8]];
+
+/* ---------- animation registry ---------- */
+const anims = {};
+const reg = (key, fn) => { (anims[key] ||= []).push(fn); };
+const reset = key => { anims[key] = []; };
+const run = key => { if (!RM) (anims[key]||[]).forEach(f => f()); };
+const restart = (node, prop, to) => { node.style.transition = 'none'; node.style[prop] = '0'; void node.offsetWidth; node.style.transition = ''; requestAnimationFrame(() => node.style[prop] = to); };
+
+/* ---------- KPI count-up ---------- */
+const kfmt = { int: v => nf.format(Math.round(v)), pct1: v => v.toFixed(1)+'%', days: v => v.toFixed(1)+' days', dec1: v => v.toFixed(1) };
+const kpiEls = [...document.querySelectorAll('[data-count]')];
+reg('kpis', () => kpiEls.forEach(n => {
+  const target = +n.dataset.count, f = kfmt[n.dataset.fmt], t0 = performance.now(), D = 1100;
+  const step = t => { const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3); n.textContent = f(target * e); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}));
+
+/* ---------- horizontal bars ---------- */
+function hbars(id, key, rows, {max, fmt, hot = () => false, labW}) {
+  const box = $(id); box.innerHTML = ''; reset(key);
+  const wrap = document.createElement('div'); wrap.className = 'bars';
+  const m = max ?? Math.max(...rows.map(r => r[1]));
+  rows.forEach(([lab, v], i) => {
+    const row = document.createElement('div'); row.className = 'bar-row'; if (labW) row.style.gridTemplateColumns = labW + ' 1fr';
+    const w = (v / m * 82).toFixed(2) + '%';
+    row.innerHTML = `<span class="lab" title="${lab}">${lab}</span><div class="track"><div class="fill${hot(v,i)?' hot':''}" style="width:${w}"></div><span class="bar-val" style="left:${w}">${fmt(v)}</span></div>`;
+    wrap.appendChild(row);
+    const f = row.querySelector('.fill'), bv = row.querySelector('.bar-val');
+    reg(key, () => { f.style.transitionDelay = bv.style.transitionDelay = (i * 45) + 'ms'; restart(f, 'width', w); restart(bv, 'left', w); });
+  });
+  box.appendChild(wrap);
+}
+
+/* ---------- line chart ---------- */
+function niceTicks(min, max, n = 4) {
+  const step0 = (max - min) / n, mag = 10 ** Math.floor(Math.log10(step0)), r = step0 / mag;
+  const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag;
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, t = [];
+  for (let v = lo; v <= hi + step / 2; v += step) t.push(+v.toFixed(6));
+  return { lo, hi, t };
+}
+function lineChart(id, key, { n, series, band, yFmt, xLabels, H = 240, yMin, tip }) {
+  const host = $(id), W = 720, L = 52, R = 14, T = 12, B = 28;
+  host.innerHTML = ''; reset(key);
+  const all = series.flatMap(s => s.v.filter(x => x != null)).concat(band ? band.hi.concat(band.lo).filter(x => x != null) : []);
+  const { lo, hi, t } = niceTicks(yMin ?? Math.min(...all) * 0.95, Math.max(...all));
+  const x = i => L + i * (W - L - R) / (n - 1), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': host.closest('.panel').querySelector('h3').textContent });
+  t.forEach(v => { el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid-l' }, svg); el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, svg).textContent = yFmt(v); });
+  xLabels.forEach(([i, s]) => { el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, svg).textContent = s; });
+  if (band) {
+    const idx = band.lo.map((v, k) => v == null ? null : k).filter(k => k != null);
+    const pts = idx.map(k => [x(k), y(band.hi[k])]).concat(idx.map(k => [x(k), y(band.lo[k])]).reverse());
+    const p = el('path', { d: 'M' + pts.map(q => q.join(',')).join('L') + 'Z', fill: 'var(--accent2)', 'fill-opacity': .18, stroke: 'none' }, svg);
+    reg(key, () => { p.style.transition = 'none'; p.style.opacity = 0; void p.getBBox(); setTimeout(() => { p.style.transition = 'opacity .8s'; p.style.opacity = 1; }, band.delay || 0); });
+  }
+  series.forEach(s => {
+    const segs = []; let cur = [];
+    s.v.forEach((v, i) => { if (v == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push([x(i), y(v)]); });
+    if (cur.length) segs.push(cur);
+    if (!segs.length) return;
+    if (s.area) { const a = segs[0]; el('path', { d: `M${a[0][0]},${y(lo)}L` + a.map(q => q.join(',')).join('L') + `L${a.at(-1)[0]},${y(lo)}Z`, fill: s.color, 'fill-opacity': .08, stroke: 'none' }, svg); }
+    segs.forEach(sg => {
+      const p = el('path', { d: 'M' + sg.map(q => q.map(c => c.toFixed(1)).join(',')).join('L'), fill: 'none', stroke: s.color, 'stroke-width': s.w || 2.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+      reg(key, () => { const len = p.getTotalLength(); p.style.transition = 'none'; p.style.strokeDasharray = len; p.style.strokeDashoffset = len; void p.getBBox();
+        setTimeout(() => { p.style.transition = `stroke-dashoffset ${s.dur || 1200}ms cubic-bezier(.4,.1,.2,1)`; p.style.strokeDashoffset = 0; }, s.delay || 0); });
+    });
+    if (s.endDot) { const last = segs.at(-1).at(-1); el('circle', { cx: last[0], cy: last[1], r: 4, fill: s.color }, svg); }
+  });
+  const guide = el('line', { y1: T, y2: H - B, stroke: 'var(--muted)', 'stroke-dasharray': '3 3', opacity: 0 }, svg);
+  const tipEl = document.createElement('div'); tipEl.className = 'tip';
+  host.append(svg, tipEl);
+  svg.addEventListener('pointermove', e => {
+    const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(n - 1, Math.round((sx - L) / (W - L - R) * (n - 1))));
+    guide.setAttribute('x1', x(i)); guide.setAttribute('x2', x(i)); guide.setAttribute('opacity', 1);
+    tipEl.innerHTML = tip(i); tipEl.style.opacity = 1;
+    tipEl.style.left = (x(i) / W * r.width) + 'px'; tipEl.style.top = (T / H * r.height + 10) + 'px';
+  });
+  svg.addEventListener('pointerleave', () => { guide.setAttribute('opacity', 0); tipEl.style.opacity = 0; });
+}
+
+const mLab = k => { const [yy, mm] = MONTHS[k].split('-'); return new Date(+yy, +mm - 1).toLocaleString('en-US', { month: 'short' }) + ' ' + yy; };
+const base = new Date(FC_START);
+const wk = i => { const d = new Date(base); d.setDate(d.getDate() + 7 * i); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+
+/* ---------- borough comparison (not filtered; the selection is highlighted) ---------- */
+const boroCols = {};
+(() => { const box = $('#c-boro'), max = 600;
+  const cols = document.createElement('div'); cols.className = 'cols'; const labs = document.createElement('div'); labs.className = 'col-labs';
+  BORO.forEach(([b, v], i) => { const h = (v / max * 100).toFixed(1) + '%';
+    const c = document.createElement('div'); c.className = 'col'; c.innerHTML = `<span class="cv">${v.toFixed(1)}</span><div class="cfill" style="height:${h}"></div>`;
+    cols.appendChild(c); labs.insertAdjacentHTML('beforeend', `<span title="${title(b)}">${title(b)}</span>`);
+    const f = c.querySelector('.cfill'); boroCols[b] = f;
+    reg('boro', () => { f.style.transitionDelay = (i * 90) + 'ms'; restart(f, 'height', h); }); });
+  box.append(cols, labs);
+})();
+
+/* ---------- static city-wide panels ---------- */
+(() => { const box = $('#c-models');
+  const rows = [['Precision',1],['Recall',2],['F1 score',3],['PR AUC',4],['ROC AUC',5]];
+  let h = `<table><thead><tr><th>Metric</th>${MODELS.map(m => `<th class="n">${m[0].replace('Logistic Regression', 'Log. reg.')}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(([lab, k]) => { h += `<tr><td>${lab}</td>${MODELS.map(m => { const best = m[k] === Math.max(...MODELS.map(x => x[k]));
+    return `<td class="n"><span class="meter" style="width:${(m[k] * 46).toFixed(1)}px${best ? '' : ';opacity:.45'}"></span>${m[k].toFixed(2)}</td>`; }).join('')}</tr>`; });
+  box.innerHTML = h + '</tbody></table>';
+  box.querySelectorAll('.meter').forEach((m, i) => { const w = m.style.width; reg('models', () => { m.style.transitionDelay = (i * 60) + 'ms'; restart(m, 'width', w); }); });
+})();
+hbars('#c-feat', 'feat', FEAT, { fmt: v => v.toFixed(3), hot: (v, i) => i < 2, labW: '128px' });
+
+/* ---------- heatmap (rebuilt per borough; play reads the current data) ---------- */
+let heatCells = [], curHeat = CITY.heat, timer = null;
+const read = $('#heat-read'), playBtn = $('#play');
+function stopPlay() { clearInterval(timer); timer = null; playBtn.textContent = '▶ Play 24 hours'; playBtn.setAttribute('aria-pressed', 'false'); heatCells.flat().forEach(c => c.classList.remove('now')); }
+function drawHeat(H) {
+  stopPlay(); curHeat = H; reset('heat');
+  const box = $('#c-heat'); box.innerHTML = ''; heatCells = [];
+  read.innerHTML = '<em>Hover a cell or press play</em>';
+  const max = Math.max(...H.flat()), min = Math.min(...H.flat());
+  box.insertAdjacentHTML('beforeend', '<span></span>' + Array.from({ length: 24 }, (_, h) => `<span class="hh">${h % 3 === 0 ? String(h).padStart(2, '0') : ''}</span>`).join(''));
+  H.forEach((row, d) => {
+    box.insertAdjacentHTML('beforeend', `<span class="hl">${DAYS[d]}</span>`);
+    row.forEach((v, h) => { const c = document.createElement('div'); c.className = 'cell';
+      const p = Math.round(8 + 92 * (v - min) / (max - min)); c.style.background = `color-mix(in srgb, var(--series) ${p}%, var(--surface))`;
+      c.title = `${DAYS[d]} ${String(h).padStart(2, '0')}:00 · ${nf.format(v)} requests`;
+      c.addEventListener('pointerenter', () => read.innerHTML = `${DAYS[d]} ${String(h).padStart(2, '0')}:00 · <b>${nf.format(v)}</b> <em>requests</em>`);
+      box.appendChild(c); (heatCells[h] ||= []).push(c); });
+  });
+  reg('heat', () => heatCells.forEach((col, h) => col.forEach((c, d) => { c.style.transition = 'none'; c.style.opacity = 0; c.style.transform = 'scale(.6)'; void c.offsetWidth;
+    c.style.transition = ''; c.style.transitionDelay = (h * 30 + d * 18) + 'ms'; requestAnimationFrame(() => { c.style.opacity = 1; c.style.transform = 'none'; }); })));
+}
+playBtn.addEventListener('click', () => {
+  if (timer) return stopPlay();
+  playBtn.textContent = '■ Stop'; playBtn.setAttribute('aria-pressed', 'true'); let h = 0;
+  const tick = () => { heatCells.flat().forEach(c => c.classList.remove('now')); if (h > 23) return stopPlay();
+    heatCells[h].forEach(c => c.classList.add('now'));
+    const vals = curHeat.map(r => r[h]), tot = vals.reduce((a, b) => a + b, 0), top = vals.indexOf(Math.max(...vals));
+    read.innerHTML = `${String(h).padStart(2, '0')}:00 · <b>${nf.format(tot)}</b> <em>requests across the week · busiest</em> ${DAYS[top]}`; h++; };
+  tick(); timer = setInterval(tick, RM ? 1200 : 450);
+});
+
+/* ---------- prescriptive (city-wide plan; the selected borough is highlighted) ---------- */
+const lpRows = {};
+(() => { const box = $('#c-lp'), max = 320; const rows = [];
+  LP.forEach(([b, sb, so, cb, co]) => { const r = document.createElement('div'); r.className = 'lp-row';
+    r.innerHTML = `<span>${title(b)}</span><div class="track"><div class="fill"></div><span class="bar-val"></span></div><span class="chip"></span>`;
+    box.appendChild(r); lpRows[b] = r; rows.push({ r, sb, so, cb, co, f: r.querySelector('.fill'), v: r.querySelector('.bar-val'), c: r.querySelector('.chip') }); });
+  const sumB = LP.reduce((a, r) => a + r[5], 0);
+  function paint(m, animateNums) {
+    $('#lp-base').setAttribute('aria-pressed', m === 'base'); $('#lp-opt').setAttribute('aria-pressed', m === 'opt');
+    rows.forEach(o => { const s = m === 'base' ? o.sb : o.so, cov = m === 'base' ? o.cb : o.co, w = (s / max * 88).toFixed(1) + '%';
+      o.f.style.width = w; o.v.style.left = w; o.v.textContent = s + ' staff';
+      o.f.classList.toggle('hot', m === 'opt'); o.c.textContent = cov.toFixed(2) + '×'; o.c.className = 'chip ' + (cov >= 1 ? 'ok' : 'short'); });
+    const backlog = m === 'base' ? sumB : 0, minCov = Math.min(...rows.map(o => m === 'base' ? o.cb : o.co)), short = rows.filter(o => (m === 'base' ? o.cb : o.co) < 1).length;
+    $('#lp-min').textContent = Math.round(minCov * 100) + '%'; $('#lp-short').textContent = short;
+    const bEl = $('#lp-backlog'), from = parseFloat(bEl.textContent.replace(/,/g, '')) || 0;
+    if (!animateNums || RM) { bEl.textContent = nf.format(Math.round(backlog)); return; }
+    const t0 = performance.now(); const step = t => { const p = Math.min(1, (t - t0) / 900); bEl.textContent = nf.format(Math.round(from + (backlog - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  }
+  paint('opt', false);
+  $('#lp-base').addEventListener('click', () => paint('base', true));
+  $('#lp-opt').addEventListener('click', () => paint('opt', true));
+  reg('lp', () => { paint('base', false); setTimeout(() => paint('opt', true), 1100); });
+})();
+
+/* ---------- everything that follows the borough filter ---------- */
+const CHAN_COLORS = { Online: 'var(--series)', Phone: 'var(--accent)', Mobile: 'var(--accent2)', Unknown: 'var(--muted)', Other: 'var(--line)' };
+let sel = 'ALL';
+function render(b) {
+  sel = b; const d = DATA[b], name = b === 'ALL' ? 'all five boroughs' : title(b);
+  $('#s-scope').textContent = `Volume, mix and reach: ${name}`;
+
+  // KPIs
+  const [tot, late, res, per1k, closed] = d.kpi, vals = [tot, late * 100, res, per1k, closed * 100];
+  kpiEls.forEach((n, i) => { n.dataset.count = vals[i]; n.textContent = kfmt[n.dataset.fmt](vals[i]); });
+  $('#k-ctx').textContent = b === 'ALL' ? '24 months of 311 records' : `${(tot / CITY.kpi[0] * 100).toFixed(1)}% of the city total`;
+
+  // monthly volume
+  const pk = d.mreq.indexOf(Math.max(...d.mreq));
+  $('#s-monthly').textContent = `${mLab(pk)} was the busiest month at ${fmtK(d.mreq[pk])} requests`;
+  lineChart('#c-monthly', 'monthly', { n: 24, series: [{ v: d.mreq, color: 'var(--series)', area: true, endDot: true }],
+    yFmt: v => fmtK(v), xLabels: [[0,'Jan 2024'],[6,'Jul 2024'],[12,'Jan 2025'],[18,'Jul 2025'],[23,'Dec 2025']],
+    tip: i => `${mLab(i)} · <b>${nf.format(d.mreq[i])}</b>` });
+
+  // channels
+  (() => { const box = $('#c-channel'); box.innerHTML = ''; reset('channel');
+    const T = d.chan.reduce((a, c) => a + c[1], 0);
+    const strip = document.createElement('div'); strip.className = 'strip'; const leg = document.createElement('div'); leg.className = 'legend';
+    d.chan.forEach(([l, v], i) => { const dv = document.createElement('div'); dv.style.background = CHAN_COLORS[l]; dv.style.flexGrow = v; dv.title = `${l}: ${pct(v / T)}`; strip.appendChild(dv);
+      leg.insertAdjacentHTML('beforeend', `<span><i style="background:${CHAN_COLORS[l]}"></i>${l} ${pct(v / T, v / T < .01 ? 2 : 1)}</span>`);
+      reg('channel', () => { dv.style.transition = 'none'; dv.style.flexGrow = 0.0001; void dv.offsetWidth; dv.style.transition = ''; dv.style.transitionDelay = (i * 110) + 'ms'; requestAnimationFrame(() => dv.style.flexGrow = v); }); });
+    const on = d.chan[0][1] / T, ph = d.chan[1][1] / T;
+    box.append(strip, leg);
+    box.insertAdjacentHTML('beforeend', `<p class="sub" style="margin:14px 0 0">${on > ph ? 'Online leads' : 'Phone leads'}: <b style="color:var(--ink)">${pct(on)}</b> of requests arrive through the website, ${pct(ph)} by phone.</p>`);
+  })();
+
+  // categories + resolution
+  hbars('#c-cat', 'cat', d.cat.map(c => [c[0], c[1]]), { fmt: fmtK, hot: (v, i) => i === 0 });
+  hbars('#c-res', 'res', [...d.cat].sort((x, y) => y[2] - x[2]).map(c => [c[0], c[2]]), { fmt: v => v < 1 ? '< 1 day' : v.toFixed(1) + ' days', hot: v => v >= 20, labW: 'minmax(120px,22%)' });
+
+  // agencies + monthly late rate
+  hbars('#c-agency', 'agency', d.agency, { max: 1, fmt: v => pct(v), hot: v => v >= .5, labW: '70px' });
+  const lk = d.mlate.indexOf(Math.max(...d.mlate));
+  $('#s-late').textContent = `${pct(d.mlate[0])} in Jan 2024, ${pct(d.mlate[23])} in Dec 2025; peak ${pct(d.mlate[lk])} in ${mLab(lk)}`;
+  lineChart('#c-late', 'laterate', { n: 24, series: [{ v: d.mlate, color: 'var(--accent)', endDot: true }],
+    yFmt: v => Math.round(v * 100) + '%', xLabels: [[0,'Jan 2024'],[12,'Jan 2025'],[23,'Dec 2025']],
+    tip: i => `${mLab(i)} · <b>${pct(d.mlate[i])}</b> late` });
+
+  drawHeat(d.heat);
+
+  // forecast
+  $('#s-fc').textContent = `${d.model}; shaded band is the 95% interval`;
+  const F = d.fc;
+  lineChart('#c-fc', 'fc', { n: N_WEEKS, H: 260, yMin: b === 'ALL' ? 40000 : undefined,
+    series: [{ v: F.a, color: 'var(--series)', w: 1.8, dur: 2000 }, { v: F.h, color: 'var(--accent)', w: 2.4, delay: 1700, dur: 700 }, { v: F.f, color: 'var(--accent2)', w: 2.4, delay: 2300, dur: 700, endDot: true }],
+    band: { lo: F.lo, hi: F.hi, delay: 2300 },
+    yFmt: v => fmtK(v), xLabels: [[0,'Jan 2024'],[26,'Jul 2024'],[52,'Jan 2025'],[78,'Jul 2025'],[104,'Jan 2026']],
+    tip: i => { const parts = [`Week of ${wk(i)}`];
+      if (F.a[i] != null) parts.push(`actual <b>${nf.format(F.a[i])}</b>`);
+      if (F.h[i] != null) parts.push(`holdout <b>${nf.format(F.h[i])}</b>`);
+      if (F.f[i] != null) parts.push(`forecast <b>${nf.format(F.f[i])}</b> (${fmtK(F.lo[i])}–${fmtK(F.hi[i])})`);
+      return parts.join(' · '); } });
+
+  // risk
+  hbars('#c-risk', 'risk', d.risk.map(r => [r[0] + ' risk', r[1]]), { max: .7, fmt: v => pct(v), hot: (v, i) => i === 0, labW: '90px' });
+  $('#s-risk').textContent = `2025 test set, ${name}. High-risk requests ran late ${pct(d.risk[0][1], 1)} of the time`;
+  $('#c-risk').insertAdjacentHTML('beforeend', b === 'ALL' ? `<p class="sub" style="margin:12px 0 0">13,598 requests flagged high risk (27.2% of the test sample) hold about 89% of the late cases.</p>` : '');
+
+  // highlights on comparison panels
+  Object.entries(boroCols).forEach(([k, f]) => f.style.background = (b === 'ALL' ? k === 'BRONX' : k === b) ? 'var(--accent)' : 'var(--series)');
+  $('#s-boro').textContent = b === 'ALL' ? 'The Bronx files the most per person' : `${title(b)}: ${BORO.find(r => r[0] === b)[1]} per 1,000 residents, rank ${BORO.findIndex(r => r[0] === b) + 1} of 5`;
+  Object.entries(lpRows).forEach(([k, r]) => r.classList.toggle('dim', b !== 'ALL' && k !== b));
+}
+
+/* ---------- triggers ---------- */
+const FILTERED = ['kpis', 'monthly', 'channel', 'cat', 'agency', 'laterate', 'heat', 'res', 'fc', 'risk', 'boro'];
+const seen = new WeakSet();
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !seen.has(e.target)) { seen.add(e.target); run(e.target.dataset.anim); } }), { threshold: .3 });
+render('ALL');
+document.querySelectorAll('[data-anim]').forEach(p => io.observe(p));
+$('#replay').addEventListener('click', () => Object.keys(anims).forEach(run));
+$('#boro').addEventListener('change', e => { render(e.target.value); FILTERED.forEach(run); });
+
+// section nav highlight
+const links = [...document.querySelectorAll('nav.tabs a')];
+const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+document.querySelectorAll('[data-sec]').forEach(s => so.observe(s));
+
+// since-you-opened counter (2024-25 average: 7,106,212 requests over 731 days)
+const RATE = 7106212 / (731 * 86400), opened = performance.now(), since = $('#since');
+const tickSince = () => { since.textContent = nf.format(Math.floor((performance.now() - opened) / 1000 * RATE)); };
+tickSince(); setInterval(tickSince, 1000);
+})();
+</script>

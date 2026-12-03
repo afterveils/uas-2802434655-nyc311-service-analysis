@@ -1,0 +1,4 @@
+tahap,jumlah_baris,jumlah_kolom,missing_closed_date_%,missing_due_date_%,missing_borough_%,missing_complaint_type_%,tanggal_min,tanggal_maks
+1. Raw (setelah parsing),7113356,14,1.66,99.49,0.0,0.0,2024-01-01 00:00:00,2025-12-31 23:59:28
+2. Setelah cleaning,7106212,14,1.66,99.49,0.0,0.0,2024-01-01 00:00:00,2025-12-31 23:59:28
+3. Clean layer (siap analisis),7106212,33,1.66,99.49,0.0,0.0,2024-01-01 00:00:00,2025-12-31 23:59:28

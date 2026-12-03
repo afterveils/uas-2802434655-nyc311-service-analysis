@@ -1,0 +1,204 @@
+complaint_key,complaint_type,complaint_group
+1,Abandoned Bike,Other
+2,Abandoned Vehicle,Abandoned Vehicle
+3,Adopt-A-Basket,Other
+4,Ahv Inspection Unit,Other
+5,Air Quality,Other
+6,Animal Facility - No Permit,Other
+7,Animal In A Park,Other
+8,Animal-Abuse,Other
+9,Appliance,Other
+10,Asbestos,Other
+11,Beach/Pool/Sauna Complaint,Other
+12,Bench,Other
+13,Best/Site Safety,Other
+14,Bike Rack,Other
+15,Bike Rack Condition,Other
+16,Bike/Roller/Skate,Other
+17,Bike/Roller/Skate Chronic,Other
+18,Blocked Driveway,Blocked Driveway
+19,Boilers,Other
+20,Borough Office,Other
+21,Bridge Condition,Other
+22,Broken Parking Meter,Other
+23,Building Condition,Other
+24,Building Drinking Water Tank,Other
+25,Building Marshal'S Office,Other
+26,Building Marshals Office,Other
+27,Building/Use,Other
+28,Bus Stop Shelter Complaint,Other
+29,Bus Stop Shelter Placement,Other
+30,Calorie Labeling,Other
+31,Cannabis Retailer,Other
+32,Commercial Disposal Complaint,Other
+33,Construction Lead Dust,Other
+34,Construction Safety Enforcement,Other
+35,Consumer Complaint,Other
+36,Cooling Tower,Other
+37,Cranes And Derricks,Other
+38,Curb Condition,Other
+39,Damaged Tree,Other
+40,Day Care,Other
+41,Dead Animal,Other
+42,Dead/Dying Tree,Other
+43,Dep Highway Condition,Other
+44,Dep Sidewalk Condition,Other
+45,Dep Street Condition,Other
+46,Dept Of Investigations,Other
+47,Derelict Vehicles,Derelict Vehicles
+48,Dirty Condition,Dirty Condition
+49,Disorderly Youth,Other
+50,Dispatched Taxi Complaint,Other
+51,Door/Window,Door/Window
+52,Drinking,Other
+53,Drinking Water,Other
+54,Drug Activity,Other
+55,Dry Weather Discharge,Other
+56,Dsny Internal,Other
+57,Dumpster Complaint,Other
+58,E-Scooter,Other
+59,Electric,Other
+60,Electrical,Other
+61,Elevator,Other
+62,Emergency Response Team (Ert),Other
+63,Encampment,Encampment
+64,Executive Inspections,Other
+65,Facade Insp Safety Pgm,Other
+66,Fhv Licensee Complaint,Other
+67,Flooring/Stairs,Other
+68,Food Establishment,Other
+69,Food Poisoning,Other
+70,For Hire Vehicle Complaint,Other
+71,For Hire Vehicle Report,Other
+72,Found Property,Other
+73,General,Other
+74,General Construction/Plumbing,General Construction/Plumbing
+75,Graffiti,Other
+76,Green Infrastructure,Other
+77,Green Taxi Complaint,Other
+78,Green Taxi Report,Other
+79,Harboring Bees/Wasps,Other
+80,Hazardous Material,Other
+81,Hazardous Materials,Other
+82,Heat/Hot Water,Heat/Hot Water
+83,Highway Condition,Other
+84,Highway Sign - Damaged,Other
+85,Highway Sign - Dangling,Other
+86,Highway Sign - Missing,Other
+87,Homeless Person Assistance,Homeless Person Assistance
+88,Illegal Animal Kept As Pet,Other
+89,Illegal Animal Sold,Other
+90,Illegal Dumping,Illegal Dumping
+91,Illegal Fireworks,Other
+92,Illegal Parking,Illegal Parking
+93,Illegal Posting,Other
+94,Illegal Tree Damage,Other
+95,Incorrect Data,Other
+96,Indoor Air Quality,Other
+97,Indoor Sewage,Other
+98,Industrial Waste,Other
+99,Institution Disposal Complaint,Other
+100,Investigations And Discipline (Iad),Other
+101,Lead,Other
+102,Leaning Bar,Other
+103,Lifeguard,Other
+104,Linknyc,Other
+105,Litter Basket Complaint,Other
+106,Litter Basket Request,Other
+107,Lost Property,Other
+108,Lot Condition,Other
+109,Maintenance Or Facility,Other
+110,Missed Collection,Missed Collection
+111,Mobile Food Vendor,Other
+112,Mold,Other
+113,Mosquitoes,Other
+114,New Tree Request,Other
+115,Noise,Noise
+116,Noise - Commercial,Noise - Commercial
+117,Noise - Helicopter,Other
+118,Noise - House Of Worship,Other
+119,Noise - Park,Other
+120,Noise - Residential,Noise - Residential
+121,Noise - Street/Sidewalk,Noise - Street/Sidewalk
+122,Noise - Vehicle,Noise - Vehicle
+123,Non-Emergency Police Matter,Other
+124,Non-Residential Heat,Other
+125,Obstruction,Other
+126,Oil Or Gas Spill,Other
+127,Outdoor Dining,Other
+128,Outside Building,Other
+129,Overgrown Tree/Branches,Other
+130,Paint/Plaster,Paint/Plaster
+131,Panhandling,Other
+132,Peeling Paint,Other
+133,Pet Sale,Other
+134,Pet Shop,Other
+135,Plant,Other
+136,Plumbing,Plumbing
+137,Poison Ivy,Other
+138,Posting Advertisement,Other
+139,Public Payphone Complaint,Other
+140,Public Toilet,Other
+141,Radioactive Material,Other
+142,Real Time Enforcement,Other
+143,Recycling Basket Complaint,Other
+144,Residential Disposal Complaint,Other
+145,Retailer Complaint,Other
+146,Rodent,Other
+147,Root/Sewer/Sidewalk Condition,Other
+148,Safety,Other
+149,Sanitation Worker Or Vehicle Complaint,Other
+150,Scaffold Safety,Other
+151,School Maintenance,Other
+152,Seasonal Collection,Other
+153,Sewer,Other
+154,Sewer Maintenance,Other
+155,Sidewalk Condition,Other
+156,Smoking,Other
+157,Smoking Or Vaping,Other
+158,Snow Or Ice,Other
+159,Snw,Other
+160,Special Natural Area District (Snad),Other
+161,Special Operations,Other
+162,Special Projects Inspection Team (Spit),Other
+163,Squeegee,Other
+164,Stalled Sites,Other
+165,Standing Water,Other
+166,Street Condition,Street Condition
+167,Street Light Condition,Other
+168,Street Sign - Damaged,Other
+169,Street Sign - Dangling,Other
+170,Street Sign - Missing,Other
+171,Street Sweeping Complaint,Other
+172,Sustainability Enforcement,Other
+173,Tanning,Other
+174,Tattooing,Other
+175,Taxi Complaint,Other
+176,Taxi Compliment,Other
+177,Taxi Licensee Complaint,Other
+178,Taxi Report,Other
+179,Tobacco Or Non-Tobacco Sale,Other
+180,Traffic,Other
+181,Traffic Signal Condition,Traffic Signal Condition
+182,Transfer Station Complaint,Other
+183,Tunnel Condition,Other
+184,Unleashed Dog,Other
+185,Unsanitary Animal Facility,Other
+186,Unsanitary Animal Pvt Property,Other
+187,Unsanitary Condition,Unsanitary Condition
+188,Unsanitary Pigeon Condition,Other
+189,Unspecified,Other
+190,Uprooted Stump,Other
+191,Urinating In Public,Other
+192,Vendor Enforcement,Other
+193,Violation Of Park Rules,Other
+194,Waste Water Treatment Plant,Other
+195,Water Conservation,Other
+196,Water Leak,Water Leak
+197,Water Maintenance,Other
+198,Water Quality,Other
+199,Water System,Water System
+200,Wayfinding,Other
+201,Window Guard,Other
+202,Wood Pile Remaining,Other
+203,X-Ray Machine/Equipment,Other

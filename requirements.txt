@@ -1,0 +1,13 @@
+# Provisional ranges. Running the notebook (Step 5) overwrites this file
+# with the exact versions used in that run.
+numpy>=1.26,<3
+pandas>=2.1,<4
+pyarrow>=14
+requests>=2.31
+matplotlib>=3.8
+seaborn>=0.13
+scipy>=1.11
+scikit-learn>=1.4
+statsmodels>=0.14
+pulp>=2.7,<4
+jupyter
