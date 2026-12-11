@@ -53,7 +53,7 @@ Other pages consulted about this dataset: [WiMLDS Smart Cities data sources](htt
 ## Repository structure
 
 ```
-uas-2802434655-nyc311-sla/
+uas-2802434655-nyc311-service-analysis/
 ├── README.md
 ├── index.html                  # GitHub Pages entry (copy of dashboard/dashboard.html)
 ├── requirements.txt
@@ -86,8 +86,8 @@ The notebook follows the guide's Step 1–5 headings, uses relative paths (`../d
 **Local Jupyter**
 
 ```bash
-git clone https://github.com/afterveils/uas-2802434655-nyc311-sla.git
-cd uas-2802434655-nyc311-sla
+git clone https://github.com/afterveils/uas-2802434655-nyc311-service-analysis.git
+cd uas-2802434655-nyc311-service-analysis
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cd notebook
