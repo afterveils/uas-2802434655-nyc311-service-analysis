@@ -1,0 +1,9 @@
+# Full monthly raw files and intermediate outputs are too large for GitHub (>100 MB).
+# Re-create them with notebook Step 2.1; a seeded sample is committed instead.
+data/raw/*.parquet
+data/processed/*.parquet
+data/processed/*.db
+.ipynb_checkpoints/
+__pycache__/
+.DS_Store
+~$*
